@@ -22,4 +22,10 @@ describe("Ship", () => {
     expect(ship.hits).toBe(ship.length);
     expect(ship.isSunk()).toBe(true);
   });
+
+  test("isSunk() should return false if hits are less than length", () => {
+    const ship = new Ship(3);
+    ship.hit();
+    expect(ship.isSunk()).toBe(false);
+  });
 });
