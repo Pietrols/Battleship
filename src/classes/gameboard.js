@@ -4,7 +4,7 @@ class Gameboard {
       .fill(null)
       .map(() => Array(10).fill(null));
     this.ships = [];
-    this.recievedAttacks = [];
+    this.receivedAttacks = [];
     this.missedAttacks = [];
     this.areShipsSunk = false;
   }
@@ -21,6 +21,21 @@ class Gameboard {
     }
     this.ships.push(ship);
   }
-}
 
+  receiveAttack(coordinates) {
+    const [x, y] = coordinates;
+    const target = this.board[y][x];
+
+    if (target == null) {
+      this.missedAttacks.push([x, y]);
+    } else {
+      target.hit();
+      this.receivedAttacks.push([x, y]);
+    }
+  }
+
+  areAllSunk() {
+    return this.ships.every((ship) => ship.isSunk());
+  }
+}
 export default Gameboard;
