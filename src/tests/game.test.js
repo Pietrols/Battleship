@@ -1,5 +1,6 @@
 import Gameboard from "../classes/gameboard";
 import Player from "../classes/player";
+import Game from "../classes/game";
 
 describe("Game", () => {
   beforeEach(() => {
