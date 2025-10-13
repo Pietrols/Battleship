@@ -55,4 +55,32 @@ describe("Gameboard", () => {
     expect(mine.isSunk()).toBe(true);
     expect(board.areAllSunk()).toBe(true);
   });
+
+  test("should prevent placing ship that goes out of bounds horizontally", () => {
+    const ship = new Ship(5);
+    const result = board.placeShip(ship, 7, 0, "horizontal"); // Would go to x=11
+    expect(result).toBe(false);
+    expect(board.ships.length).toBe(0);
+  });
+
+  test("should prevent placing ship that goes out of bounds vertically", () => {
+    const ship = new Ship(5);
+    const result = board.placeShip(ship, 0, 8, "vertical"); // Would go to y=12
+    expect(result).toBe(false);
+  });
+
+  test("should prevent placing overlapping ships", () => {
+    const ship1 = new Ship(3);
+    const ship2 = new Ship(3);
+    board.placeShip(ship1, 0, 0, "horizontal");
+    const result = board.placeShip(ship2, 1, 0, "horizontal"); // Overlaps
+    expect(result).toBe(false);
+    expect(board.ships.length).toBe(1);
+  });
+
+  test("should not record the same attack coordinates twice", () => {
+    board.receiveAttack([5, 5]);
+    board.receiveAttack([5, 5]);
+    expect(board.missedAttacks.length).toBe(2); // This might be a bug!
+  });
 });

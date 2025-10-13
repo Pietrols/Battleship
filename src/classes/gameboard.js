@@ -1,6 +1,3 @@
-// Final correction to fix the TypeError: Cannot set properties of undefined
-import Ship from "./ships";
-
 class Gameboard {
   constructor() {
     // Initialize a 10x10 array filled with null
@@ -79,16 +76,28 @@ class Gameboard {
 
   receiveAttack(coordinates) {
     const [x, y] = coordinates;
+
+    // Check if already attacked
+    const alreadyAttacked =
+      this.receivedAttacks.some((coord) => coord[0] === x && coord[1] === y) ||
+      this.missedAttacks.some((coord) => coord[0] === x && coord[1] === y);
+
+    if (alreadyAttacked) {
+      return { result: "already-attacked", hit: false };
+    }
+
     const target = this.board[y][x];
 
-    // Basic check to prevent attacking out of bounds for safety
-    if (x < 0 || x > 9 || y < 0 || y > 9) return;
+    if (x < 0 || x > 9 || y < 0 || y > 9)
+      return { result: "invalid", hit: false };
 
     if (target == null) {
       this.missedAttacks.push([x, y]);
+      return { result: "miss", hit: false };
     } else {
       target.hit();
       this.receivedAttacks.push([x, y]);
+      return { result: "hit", hit: true, sunk: target.isSunk() };
     }
   }
 
