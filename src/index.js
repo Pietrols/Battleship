@@ -1,4 +1,5 @@
 import Game from "./classes/game";
+import Ship from "./classes/ships"; // Import at the top!
 import DOMController from "./dom";
 import "./styles.css";
 
@@ -30,23 +31,25 @@ class GameController {
 
     // Enemy board attacks (delegated event listener)
     this.dom.enemyBoard.addEventListener("click", (e) => {
-      if (e.target.classList.contains("cell")) {
+      if (e.target.classList.contains("cell") && !this.setupPhase) {
         this.handlePlayerAttack(e.target);
       }
     });
   }
 
   handleRandomPlacement() {
-    // Clear previous ships
+    // COMPLETELY reset player1's gameboard
     this.game.player1.gameboard.board = Array(10)
       .fill(null)
       .map(() => Array(10).fill(null));
     this.game.player1.gameboard.ships = [];
+    this.game.player1.gameboard.receivedAttacks = []; // Clear attacks!
+    this.game.player1.gameboard.missedAttacks = []; // Clear misses!
 
     // Place ships randomly for player 1
     const fleet = [5, 4, 3, 3, 2];
     fleet.forEach((size) => {
-      const ship = new (require("./classes/ships").default)(size);
+      const ship = new Ship(size); // Fixed import
       let placed = false;
       while (!placed) {
         const orientation = Math.random() < 0.5 ? "horizontal" : "vertical";
@@ -62,10 +65,22 @@ class GameController {
   }
 
   startGame() {
+    // COMPLETELY reset player2's gameboard
+    this.game.player2.gameboard.board = Array(10)
+      .fill(null)
+      .map(() => Array(10).fill(null));
+    this.game.player2.gameboard.ships = [];
+    this.game.player2.gameboard.receivedAttacks = [];
+    this.game.player2.gameboard.missedAttacks = [];
+
+    // Reset previousMoves for both players
+    this.game.player1.previousMoves.clear();
+    this.game.player2.previousMoves.clear();
+
     // Place computer ships
     const fleet = [5, 4, 3, 3, 2];
     fleet.forEach((size) => {
-      const ship = new (require("./classes/ships").default)(size);
+      const ship = new Ship(size); // Fixed import
       let placed = false;
       while (!placed) {
         const orientation = Math.random() < 0.5 ? "horizontal" : "vertical";
@@ -137,8 +152,15 @@ class GameController {
   }
 
   restartGame() {
+    // Create a completely NEW game instance
     this.game = new Game();
     this.setupPhase = true;
+
+    // Reset DOM elements
+    this.dom.setupBoard.innerHTML = "";
+    this.dom.playerBoard.innerHTML = "";
+    this.dom.enemyBoard.innerHTML = "";
+
     this.dom.showScreen("setup");
     this.dom.updateStatus("Place your ships to begin!");
     this.dom.startGameBtn.disabled = true;
